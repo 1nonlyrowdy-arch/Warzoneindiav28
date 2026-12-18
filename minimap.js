@@ -1,10 +1,10 @@
 // Minimap + full map: terrain, river, safe zone, next zone, airplane route, teammates, crates.
-import { heightAt, riverX, WATER_Y, MAP_HALF, TOWNS } from '/shared/map.js';
+import { heightAt, riverX, WATER_Y, MAP_HALF, TOWNS, currentMapId } from '/shared/map.js';
 import { planeAt, PLANE } from '/shared/game.js';
 
 let baseCache = null;
 function baseMap(snow) {
-  if (baseCache && baseCache.snow === snow) return baseCache.c;
+  if (baseCache && baseCache.snow === snow && baseCache.map === currentMapId()) return baseCache.c;
   const N = 200; const c = document.createElement('canvas'); c.width = N; c.height = N; const g = c.getContext('2d'); const img = g.createImageData(N, N);
   for (let j = 0; j < N; j += 1) for (let i = 0; i < N; i += 1) {
     const x = (i / N - 0.5) * MAP_HALF * 2; const z = (j / N - 0.5) * MAP_HALF * 2;
@@ -13,7 +13,7 @@ function baseMap(snow) {
     const o = (j * N + i) * 4; img.data[o] = r; img.data[o + 1] = gg; img.data[o + 2] = b; img.data[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  baseCache = { snow, c };
+  baseCache = { snow, c, map: currentMapId() };
   return c;
 }
 

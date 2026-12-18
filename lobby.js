@@ -9,6 +9,7 @@ import { state, set, subscribe } from './state.js';
 import { audio } from './audio.js';
 import { startSearch } from './matchmaking.js';
 import { openMapPicker, openCustomRoom, initCs, csMapName } from './cs.js';
+import { mapName } from '/shared/map.js';
 import { openLoadout, openWeapons, openWardrobe, openSettings, openFriends, openAvatarPicker, openCharacters } from './panels.js';
 import { openEmoteWheel } from './game/emoteWheel.js';
 import { openRoyale, loadRoyale } from './royale.js';
@@ -86,7 +87,7 @@ function renderSelectors() {
 
   const start = $('#btnStart');
   $('#startSub').textContent = `${MODES[state.mode].label.toUpperCase()}${state.mode === 'cs' ? ` · ${csMapName(state.csMap).toUpperCase()}` : ''} · ${ENVIRONMENTS[state.env].label.toUpperCase()}`;
-  $('#mapSub').textContent = state.mode === 'cs' ? `CS 4v4 · ${csMapName(state.csMap)}` : 'Battle Royale · Himgiri';
+  $('#mapSub').textContent = state.mode === 'cs' ? `CS 4v4 · ${csMapName(state.csMap)}` : `Battle Royale · ${mapName(state.brMap)}`;
   const partySize = state.party?.members.length ?? 1;
   const tooBig = partySize > MODES[state.mode].teamSize;
   start.disabled = locked || tooBig || state.queue.state === 'searching' || !state.connected;
@@ -242,6 +243,7 @@ export function initLobby(context) {
   subscribe('party', onPartyChange);
   subscribe('queue', renderSelectors);
   subscribe('csMap', renderSelectors);
+  subscribe('brMap', renderSelectors);
   subscribe('latency', renderNet);
   subscribe('connected', () => { renderNet(); renderSelectors(); });
 

@@ -20,8 +20,9 @@ const ENV = {
 const MAT_COLORS = {
   wallWhite: '#e8e4da', wallBrick: '#a8573e', wallSand: '#cdb98d', wallBlue: '#5f86a6', roofRed: '#9b3b2e', roofGray: '#6b7078', roofBlue: '#3f5f82',
   window: '#9fd2ee', door: '#5a3b24', floor: '#8b8478', metal: '#5c636b', wood: '#7a5634', container1: '#b8482f', container2: '#2e6f8e', concrete: '#9a9a96', sand: '#d1b778', tree: '#3a6b36', rock: '#8a8d90',
+  sandstone: '#c79a62', marble: '#efe8da', saffron: '#e0802a', rail: '#4b4f57', trainBlue: '#2c5f9e', trainRed: '#9a2e2a',
 };
-const SNOW_MAT = { roofRed: '#e9eef3', roofGray: '#dfe6ec', roofBlue: '#dfe6ec', floor: '#cfd6dd', concrete: '#c4cbd2', sand: '#e4e9ee', wood: '#8c6a48' };
+const SNOW_MAT = { roofRed: '#e9eef3', roofGray: '#dfe6ec', roofBlue: '#dfe6ec', floor: '#cfd6dd', concrete: '#c4cbd2', sand: '#e4e9ee', wood: '#8c6a48', sandstone: '#d9c7a8', marble: '#f4f1ea', saffron: '#e9b07a' };
 
 const QUALITY = {
   low: { seg: 80, shadows: false, snow: 250, trees: 0.5, dpr: 0.8 },

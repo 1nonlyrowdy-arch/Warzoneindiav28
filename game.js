@@ -47,14 +47,20 @@ export const ZONE = Object.freeze({
 });
 
 /** Build random centres so each new circle lies inside the previous one. */
-export function planZone(rnd) {
+export function planZone(rnd, centerLimit = Infinity) {
   const centers = [];
   let prev = ZONE.start;
   for (const ph of ZONE.phases) {
     const maxOff = Math.max(0, prev.r - ph.r - 4);
-    const a = rnd() * Math.PI * 2;
-    const d = Math.sqrt(rnd()) * maxOff;
-    const c = { cx: prev.cx + Math.cos(a) * d, cz: prev.cz + Math.sin(a) * d, r: ph.r };
+    let c = null;
+    // centreLimit keeps every zone circle centred on land (islands): retry, else stay on the previous centre
+    for (let tries = 0; tries < 30 && !c; tries += 1) {
+      const a = rnd() * Math.PI * 2;
+      const d = Math.sqrt(rnd()) * maxOff;
+      const cand = { cx: prev.cx + Math.cos(a) * d, cz: prev.cz + Math.sin(a) * d, r: ph.r };
+      if (Math.hypot(cand.cx, cand.cz) <= centerLimit) c = cand;
+    }
+    if (!c) c = { cx: prev.cx, cz: prev.cz, r: ph.r };
     centers.push(c);
     prev = c;
   }

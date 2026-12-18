@@ -1,0 +1,22 @@
+{
+  "format": "glTF 2.0 binary (.glb)",
+  "characters": {
+    "male_fighter.glb": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Shoot",
+      "Reload"
+    ],
+    "female_fighter.glb": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Jump",
+      "Shoot",
+      "Reload"
+    ]
+  },
+  "rig_type": "separate animated body-part nodes (prototype; not a skinned humanoid armature)"
+}

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { MODES, ENVIRONMENTS } from '../shared/config.js';
 import { S2C } from '../shared/events.js';
 import { CS, CS_ARENAS } from '../shared/cs.js';
+import { isMapId, DEFAULT_MAP } from '../shared/map.js';
 
 const isCsMode = (mode) => MODES[mode]?.gameType === 'cs';
 const ARENA_IDS = new Set(CS_ARENAS.map((a) => a.id));
@@ -76,7 +77,7 @@ export class Matchmaker {
 
   statusOf(userId) { return this.isQueued(userId) ? 'queue' : null; }
 
-  join(userId, mode, env, map) {
+  join(userId, mode, env, map, bmap) {
     if (!MODES[mode]) return { ok: false, error: 'Invalid mode.' };
     if (!ENVIRONMENTS[env]) return { ok: false, error: 'Invalid environment.' };
 
@@ -97,7 +98,7 @@ export class Matchmaker {
       if (!r.ok) return r;
     }
 
-    const ticket = { id: rid(), users: unit, mode, env, map: ARENA_IDS.has(map) ? map : CS_ARENAS[0].id, since: this.now() };
+    const ticket = { id: rid(), users: unit, mode, env, map: ARENA_IDS.has(map) ? map : CS_ARENAS[0].id, bmap: isMapId(bmap) ? bmap : DEFAULT_MAP, since: this.now() };
     this.tickets.set(ticket.id, ticket);
     for (const uid of unit) this.ticketOfUser.set(uid, ticket.id);
     this.#emitStatus(this.#queueTickets(mode, env), mode, env);
@@ -231,6 +232,7 @@ export class Matchmaker {
       teamSize,
       gameType: cs ? 'cs' : 'br',
       arena: cs ? oldest.map : undefined,
+      bmap: cs ? undefined : oldest.bmap, // battle royale map (the oldest ticket decides, like the environment)
       targetPlayers,
       botCount,
       createdAt: this.now(),
@@ -248,6 +250,7 @@ export class Matchmaker {
         env,
         gameType: match.gameType,
         arena: match.arena,
+        bmap: match.bmap,
         target: match.targetPlayers,
         realPlayers: realIds.length,
         botCount,

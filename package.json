@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "node --watch server/server.js",
-    "test": "node tests/phase1.test.js && node tests/room.test.js && node tests/changes.test.js && node tests/royale.test.js && node tests/cs.test.js && node tests/cs_lobby.test.js && node tests/pass.test.js && node tests/weapons_glb.test.js",
+    "test": "node tests/phase1.test.js && node tests/room.test.js && node tests/changes.test.js && node tests/royale.test.js && node tests/cs.test.js && node tests/cs_lobby.test.js && node tests/maps.test.js && node tests/pass.test.js && node tests/weapons_glb.test.js",
     "prestart": "node scripts/check-structure.js"
   },
   "engines": {

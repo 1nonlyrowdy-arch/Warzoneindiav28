@@ -8,7 +8,7 @@ import { WEAPONS, ITEMS, ATTACHMENTS, AMMO_TYPES, LOOT_GUNS } from '../shared/we
 import {
   PLANE, MOVE, POSE, HP, GLOO, BODY, TICK_HZ, MEDKIT_MAX, MEDKIT_DRIP_SEC, planeAt, planZone, zoneAt, bodyHeight, weaponStats, mulberry32, ZONE,
 } from '../shared/game.js';
-import { getWorld, groundY, collidersNear, clampToMap, MAP_HALF } from '../shared/map.js';
+import { getWorld, groundY, collidersNear, clampToMap, MAP_HALF, setMap, isMapId, DEFAULT_MAP, ZONE_CENTER_LIMIT } from '../shared/map.js';
 import { pushOutBoxes, pushOutWalls } from '../shared/physics.js';
 import { Entity, Inventory, WEAPON_LIST } from './entity.js';
 import { CS, arenaById, arenaCenter, arenaZone, csSpawns, clampToArena, csRewards } from '../shared/cs.js';
@@ -28,6 +28,8 @@ export class GameRoom {
    */
   constructor(o) {
     this.id = o.id;
+    this.mapId = isMapId(o.mapId) ? o.mapId : DEFAULT_MAP; // which battle royale map this match is played on
+    setMap(this.mapId);
     this.mode = o.mode;
     this.env = o.env;
     this.teamSize = o.teamSize;
@@ -72,7 +74,7 @@ export class GameRoom {
     const dx = Math.cos(ang); const dz = Math.sin(ang);
     const off = (this.rnd() - 0.5) * 160;
     this.plan = { cx: -dz * off, cz: dx * off, dx, dz };
-    this.zoneCenters = planZone(this.rnd);
+    this.zoneCenters = planZone(this.rnd, ZONE_CENTER_LIMIT);
     this.zoneT0 = PLANE.DURATION + 25;
 
     this.#createEntities(o.humans, o.botCount ?? 0);
@@ -168,8 +170,9 @@ export class GameRoom {
 
   // ---------------------------------------------------------------- init payloads
   initFor(e) {
+    setMap(this.mapId);
     return {
-      matchId: this.id, mode: this.mode, env: this.env, you: e.i, phase: this.phase, t: this.t,
+      matchId: this.id, mode: this.mode, env: this.env, bmap: this.mapId, you: e.i, phase: this.phase, t: this.t,
       gameType: this.cs ? 'cs' : 'br', cs: this.cs ? this.#csView(e) : null,
       roster: this.entities.map((x) => ({ i: x.i, n: x.name, tm: x.team, c: x.character, s: x.skin, r: x.bot ? 0 : 1, lv: x.level, av: x.avatar })),
       plan: this.plan,
@@ -206,6 +209,7 @@ export class GameRoom {
 
   // ---------------------------------------------------------------- client events
   handle(userId, ev, p, ack = () => {}) {
+    setMap(this.mapId);
     const e = this.byUser.get(userId);
     if (!e) return ack({ ok: false, error: 'Not in this match.' });
     p = p ?? {};
@@ -262,6 +266,7 @@ export class GameRoom {
 
   /** Connection came back during a match. */
   onReconnect(userId) {
+    setMap(this.mapId);
     const e = this.byUser.get(userId);
     if (!e || e.left) return false;
     e.connected = true; e.dcAt = -1; e.dirty = true;
@@ -270,6 +275,7 @@ export class GameRoom {
   }
 
   onDisconnect(userId) {
+    setMap(this.mapId);
     const e = this.byUser.get(userId);
     if (!e) return;
     e.connected = false;
@@ -554,6 +560,7 @@ export class GameRoom {
   }
 
   leave(e) {
+    setMap(this.mapId);
     if (e.left) return;
     if (e.alive && this.phase !== 'ended') this.#kill(e, null, null, false);
     e.left = true;
@@ -993,6 +1000,7 @@ export class GameRoom {
 
   // ---------------------------------------------------------------- main loop
   tick(dt = 1 / TICK_HZ) {
+    setMap(this.mapId);
     this.tickNo += 1;
     if (this.phase === 'loading') {
       this.loadT += dt;

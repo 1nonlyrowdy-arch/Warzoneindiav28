@@ -48,7 +48,7 @@ export class RoomManager {
     }
     if (!humans.length) return null;
     const room = new GameRoom({
-      id: match.id, mode: match.mode, env: match.env, teamSize: match.teamSize, target: match.targetPlayers,
+      id: match.id, mode: match.mode, env: match.env, mapId: match.bmap, teamSize: match.teamSize, target: match.targetPlayers,
       humans, botCount: match.botCount, cfg: this.cfg,
       cs: match.gameType === 'cs' ? { arena: match.arena, custom: !!match.custom } : null,
       emit: { to: (uid, ev, payload) => this.players.emitTo(uid, ev, payload) },
@@ -108,7 +108,7 @@ export class RoomManager {
     const e = room.byUser.get(userId);
     e.connected = true;
     this.players.emitTo(userId, S2C.MATCH_READY, {
-      matchId: room.id, mode: room.mode, env: room.env, resume: true, gameType: room.cs ? 'cs' : 'br', arena: room.cs?.arena.id, custom: !!room.cs?.custom, target: room.targetPlayers,
+      matchId: room.id, mode: room.mode, env: room.env, bmap: room.mapId, resume: true, gameType: room.cs ? 'cs' : 'br', arena: room.cs?.arena.id, custom: !!room.cs?.custom, target: room.targetPlayers,
       teamId: e.team, botCount: room.entities.filter((x) => x.bot).length, realPlayers: room.humans.length, teammates: [],
     });
     return true;

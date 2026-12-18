@@ -108,7 +108,7 @@ export function registerHandlers(io, socket, ctx) {
     if (!MODES[mode] || !ENVIRONMENTS[env]) return { ok: false, error: 'Invalid mode.' };
     if (rooms.inMatch(uid)) return { ok: false, error: 'You are already in a match.' };
     if (customRooms.has(uid)) return { ok: false, error: 'Leave your custom room first.' };
-    return matchmaker.join(uid, mode, env, str(p.map, 16));
+    return matchmaker.join(uid, mode, env, str(p.map, 16), str(p.bmap, 12));
   }));
   socket.on(C2S.QUEUE_LEAVE, safe('queue:leave', () => ({ ok: true, wasQueued: matchmaker.leave(uid) })));
 
