@@ -1,0 +1,33 @@
+/* Royale events (Character Royale, Emotes Royale, Faded Wheel) + big emote picker. Additive: loaded after style.css / hud.css. */
+
+/* 7 menu buttons: on short landscape phones the left menu flows into a second column instead of overflowing */
+@media (max-height: 460px) { .lb-left { flex-wrap: wrap; max-height: 78vh; gap: 6px; column-gap: 6px; } }
+
+.modal.royale { max-width: 560px; } /* keeps the body scrollable on short phones */
+.ry-booyah { margin: 6px 0 10px; padding: 8px 10px; border-radius: 10px; text-align: center; font-weight: 700; letter-spacing: .04em; background: linear-gradient(90deg, rgba(255,90,60,.25), rgba(255,176,32,.25)); border: 1px solid #ffb020; }
+.ry-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.ry-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 10px; border: 2px solid transparent; background: rgba(255,255,255,.07); color: #fff; font-weight: 700; font-size: 12px; }
+.ry-tab span { font-size: 22px; } .ry-tab.on { border-color: #ff9933; background: rgba(255,153,51,.18); } .ry-tab:disabled { opacity: .6; }
+.ry-prizes { margin-bottom: 8px; }
+.ry-card { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.06); border: 2px solid transparent; }
+.ry-card.has { border-color: #4ade80; } .ry-card .ry-ic { font-size: 34px; } .ry-card .ry-tx { flex: 1; } .ry-card h4 { margin: 0; } .ry-card p { margin: 3px 0; font-size: 13px; opacity: .85; } .ry-lock { font-size: 24px; }
+.ry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.ry-emo { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.18); color: #fff; font-weight: 700; font-size: 12px; text-align: center; }
+.ry-emo span { font-size: 28px; line-height: 1.1; } .ry-emo.has { border-color: #4ade80; } .ry-emo:disabled { opacity: .55; }
+.ry-pity { margin: 6px 0 10px; text-align: center; } .ry-pity small { display: block; margin-top: 3px; opacity: .85; }
+.ry-bar { height: 10px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; } .ry-bar i { display: block; height: 100%; border-radius: 6px; transition: width .4s; }
+.ry-wheel { position: relative; width: 170px; height: 170px; margin: 6px auto 10px; }
+.ry-disc { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--c, #ff9933); box-shadow: 0 0 18px rgba(0,0,0,.5); }
+.ry-seg { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; font-size: 20px; display: grid; place-items: center; }
+.ry-hub { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: #131a24; border: 3px solid var(--c, #ff9933); display: grid; place-items: center; font-size: 24px; }
+.ry-pointer { position: absolute; left: 50%; top: -10px; margin-left: -9px; z-index: 2; border: 9px solid transparent; border-top: 18px solid #fff; border-bottom: 0; filter: drop-shadow(0 2px 2px #000); }
+.ry-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.ry-result { margin-top: 10px; } .ry-got { padding: 6px 10px; margin: 4px 0; border-radius: 8px; background: rgba(255,255,255,.07); font-weight: 600; }
+.ry-got.grand { background: linear-gradient(90deg, rgba(255,176,32,.35), rgba(255,90,60,.3)); border: 1px solid #ffb020; font-size: 16px; }
+
+/* emote picker when there are too many emotes for one circle */
+.wheel .ebox { width: min(92vw, 420px); max-height: 82vh; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(8,12,18,.92); border: 2px solid rgba(255,153,51,.7); }
+.wheel .egrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; overflow: auto; }
+.wheel .eopt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.5); color: #fff; font: 700 12px 'Rajdhani', sans-serif; }
+.wheel .eopt span { font-size: 28px; line-height: 1.1; } .wheel .eopt:active { background: rgba(255,153,51,.5); border-color: #ff9933; }
+.wheel .eclose { padding: 8px; border-radius: 10px; background: #1b222b; border: 2px solid #555; color: #fff; font: 700 13px 'Rajdhani', sans-serif; }

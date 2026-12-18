@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WARZONE INDIA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="WARZONE INDIA - 3D online multiplayer battle royale for mobile browsers.">
+  <!-- Set content to your server URL only if the client is hosted separately from the server. -->
+  <meta name="wz-server" content="">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hud.css">
+  <link rel="stylesheet" href="css/royale.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/vendor/three/build/three.module.js",
+      "three/addons/": "/vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <!-- Boot / loading -->
+  <div id="boot" class="boot">
+    <div class="boot-logo">WARZONE <span>INDIA</span></div>
+    <div class="boot-bar"><i></i></div>
+    <div class="boot-text" id="bootText">Loading…</div>
+  </div>
+
+  <!-- Authentication -->
+  <main id="auth" class="screen hidden">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-mark">WZ</div>
+        <h1>WARZONE <span>INDIA</span></h1>
+        <p>Drop in. Loot up. Be the last one standing.</p>
+      </div>
+
+      <div class="tabs auth-tabs" role="tablist">
+        <button type="button" id="tabLogin" class="on" role="tab">LOGIN</button>
+        <button type="button" id="tabRegister" role="tab">CREATE ACCOUNT</button>
+      </div>
+
+      <form id="authForm" autocomplete="on" novalidate>
+        <label class="field">
+          <span>Username</span>
+          <input id="username" name="username" type="text" inputmode="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="3-16 letters, numbers, _" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <div class="pw">
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="64" placeholder="At least 6 characters" required>
+            <button type="button" id="pwToggle" class="pw-toggle" aria-label="Show password">SHOW</button>
+          </div>
+        </label>
+        <label class="field reg-only hidden">
+          <span>Confirm password</span>
+          <input id="password2" type="password" autocomplete="new-password" maxlength="64" placeholder="Repeat password">
+        </label>
+        <div class="field reg-only hidden">
+          <span>Choose avatar</span>
+          <div id="avatarPick" class="avatar-grid compact"></div>
+        </div>
+        <label class="check">
+          <input id="remember" type="checkbox" checked>
+          <span>Remember me on this device</span>
+        </label>
+        <div id="authError" class="form-error" role="alert" aria-live="polite"></div>
+        <button id="authSubmit" class="btn primary big" type="submit">LOGIN</button>
+      </form>
+      <p class="auth-foot">By playing you agree to keep it fair. No cheating.</p>
+    </div>
+  </main>
+
+  <!-- Lobby -->
+  <main id="lobby" class="screen hidden">
+    <header class="lb-top">
+      <div class="profile-card" id="profileCard">
+        <button class="avatar-btn" id="profileAvatar" type="button" aria-label="Change avatar"></button>
+        <div class="pc-info">
+          <div class="pc-name"><span id="pcName">—</span><span class="lvl" id="pcLevel">Lv.1</span></div>
+          <div class="xpbar" aria-label="Experience"><i id="pcXpFill"></i><span id="pcXpText">0 / 100 XP</span></div>
+          <div class="pc-rank" id="pcRank"></div>
+          <button class="pc-id" id="pcId" type="button" title="Copy Player ID">ID —</button>
+        </div>
+      </div>
+
+      <div class="lb-top-right">
+        <div class="net" id="netIndicator" title="Connection"><i></i><i></i><i></i><span id="netText">…</span></div>
+        <div class="chip gold" title="Gold coins"><span class="ico">🪙</span><b id="goldVal">0</b></div>
+        <div class="chip diamond" title="Diamonds"><span class="ico">💎</span><b id="diamondVal">0</b></div>
+        <button class="icon-btn" id="btnFriends" type="button" aria-label="Friends">👥<span class="badge hidden" id="friendBadge">0</span></button>
+        <button class="icon-btn" id="btnSettings" type="button" aria-label="Settings">⚙️</button>
+        <button class="icon-btn" id="btnFullscreen" type="button" aria-label="Fullscreen">⛶</button>
+      </div>
+    </header>
+
+    <nav class="lb-left" aria-label="Menu">
+      <button class="menu-btn" id="btnBundle" type="button"><span>👕</span><b>Bundle</b></button>
+      <button class="menu-btn" id="btnWeapons" type="button"><span>🔫</span><b>Weapon</b></button>
+      <button class="menu-btn" id="btnEmotes" type="button"><span>🕺</span><b>Emote</b></button>
+      <button class="menu-btn gold" id="btnPass" type="button"><span>👑</span><b>Elite Pass</b><em class="new">NEW</em></button>
+      <button class="menu-btn" id="btnLoadout" type="button"><span>📦</span><b>Inventory</b></button>
+      <button class="menu-btn" id="btnEvents" type="button"><span>📅</span><b>Events</b><em class="new">NEW</em></button>
+      <button class="menu-btn" id="btnCharacters" type="button"><span>🧑‍🚀</span><b>Heroes</b></button>
+      <button class="menu-btn" id="btnRoyale" type="button"><span>🏆</span><b>Royale</b></button>
+      <button class="menu-btn map" id="btnMap" type="button"><span>🗺️</span><b>Map</b></button>
+      <button class="menu-btn room" id="btnRoom" type="button"><span>🏠</span><b>Room</b></button>
+    </nav>
+
+    <section class="party" id="partyBar" aria-label="Team"></section>
+
+    <div class="lb-hint">Drag to rotate · tap your hero for emotes</div>
+    <div class="fps hidden" id="fpsBox">60 FPS</div>
+
+    <section class="lb-bottom">
+      <button class="map-pill" id="btnMapPill" type="button" aria-label="Select map"><span>🗺️</span><b id="mapSub">Battle Royale · Himgiri</b><i>CHANGE</i></button>
+      <div class="select-group">
+        <div class="seg big" id="modeSeg" role="radiogroup" aria-label="Game mode"></div>
+        <div class="seg env" id="envSeg" role="radiogroup" aria-label="Environment"></div>
+      </div>
+      <button class="start-btn" id="btnStart" type="button">
+        <span class="start-main">START</span>
+        <span class="start-sub" id="startSub">SOLO · DAY</span>
+      </button>
+    </section>
+
+    <div class="rotate-hint"><div>📱</div><p>Rotate your phone to landscape for the best experience</p></div>
+  </main>
+
+  <!-- Matchmaking overlay -->
+  <div id="queue" class="queue hidden" role="dialog" aria-modal="true" aria-label="Matchmaking">
+    <div class="queue-card">
+      <div class="radar"><i></i><i></i><i></i></div>
+      <h2 id="qTitle">SEARCHING FOR PLAYERS</h2>
+      <div class="q-mode" id="qMode">SOLO · DAY</div>
+      <div class="q-timer" id="qTimer">00:00</div>
+      <div class="q-count"><b id="qWaiting">1</b><span> / </span><b id="qTarget">50</b><small> real players waiting</small></div>
+      <div class="q-prog"><i id="qProg"></i></div>
+      <div class="q-note" id="qNote"></div>
+      <div class="q-players" id="qPlayers"></div>
+      <button class="btn danger big" id="qCancel" type="button">CANCEL</button>
+    </div>
+  </div>
+
+  <div id="invites" class="invites" aria-live="polite"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="modal-root"></div>
+  <div id="banner" class="banner hidden" role="status"></div>
+
+  <noscript><p class="noscript">WARZONE INDIA needs JavaScript enabled.</p></noscript>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

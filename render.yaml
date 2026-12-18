@@ -1,0 +1,26 @@
+# Render Blueprint (FREE plan). The disk is temporary, so accounts are backed up to a private GitHub repo (server/backup.js).
+services:
+  - type: web
+    name: warzone-india
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /tmp/warzone-data
+      - key: BACKUP_GITHUB_TOKEN
+        sync: false
+      - key: BACKUP_GITHUB_REPO
+        sync: false
+      - key: BOTS_ENABLED
+        value: "true"
+      - key: MATCH_MAX_WAIT_SEC
+        value: "25"
+      - key: MIN_REAL_PLAYERS
+        value: "1"
