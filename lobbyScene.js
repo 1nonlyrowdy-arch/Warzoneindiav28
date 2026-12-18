@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { posePremium } from '/shared/poses.js';
 import { makeWukongParts, makeCheetahParts, emoteSprite, nameSprite } from './game/avatars.js';
 import { createCharacter } from './character.js';
+import { attachAnimatedCharacter } from './animatedCharacter.js';
 import { createEmoteFx } from './game/emoteFx.js';
 
 const ENVS = {
@@ -215,6 +216,7 @@ export function createLobbyScene(canvas, { quality = 'medium', skinId, weaponId,
   // ----- character -----
   let q = QUALITY[quality] ?? QUALITY.medium;
   const character = createCharacter({ skinId, weaponId, detail: q.detail, hero: true });
+  attachAnimatedCharacter(character, 'male'); // use the included male fighter in the main lobby
   scene.add(character.root);
 
   // ----- character type (Wukong parts) + emotes -----
@@ -253,6 +255,7 @@ export function createLobbyScene(canvas, { quality = 'medium', skinId, weaponId,
       let m = mates.get(info.id);
       if (!m) {
         const char = createCharacter({ skinId: info.skin, weaponId: info.weapon || 'm1887', detail: q.detail });
+        attachAnimatedCharacter(char, 'male');
         char.setShadows(q.shadows);
         const sprite = nameSprite(info.username, '#9be37a'); sprite.position.y = 2.2; char.root.add(sprite);
         m = { char, sprite, wk: null, skin: info.skin, weapon: info.weapon || 'm1887', character: 'fauji', baseYaw: 0, off: i * 0.7 };

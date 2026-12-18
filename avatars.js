@@ -207,7 +207,7 @@ class Avatar {
   }
 
   /** Gloo wall deploy: hands push forward and the body leans into it (0.7s). */
-  gloo(now) { this.glooAt = now; }
+  gloo(now) { this.glooAt = now; this.char.playAction?.('shoot', true); }
 
   clearEmote() {
     if (this.emoteSprite) { this.holder.remove(this.emoteSprite); this.emoteSprite.userData.dispose(); this.emoteSprite = null; }

@@ -168,3 +168,12 @@ Godown Chowk and Shakti Base must exist on every map (the Clash Squad arenas are
 
 The optional Battle Royale Character Pack models are stored in `client/models/characters/`.
 The client loads the male/female GLB templates with Three.js `GLTFLoader` and alternates them by roster slot. Idle, Walk, Run, and Jump clips are selected from the player's current movement/pose; the original procedural character remains as the fallback and supplies existing weapon/FX behavior. The pack's Shoot and Reload clips are included in the GLBs but are not yet driven by network combat events.
+
+
+## Character model integration (v31 update)
+
+- `client/models/characters/male_fighter.glb` and `female_fighter.glb` are included character assets.
+- The main lobby Fauji and lobby party-mate characters now load the male GLB fighter; multiplayer roster avatars continue alternating the included male/female models.
+- GLB animation clips available in these assets are Idle, Walk, Run, Jump, Shoot and Reload. Movement states use Idle/Walk/Run/Jump. The current GLOO gesture uses the available Shoot clip as a visual approximation; these assets do not contain a dedicated GLOO-throw clip.
+- A copy of the selected weapon is attached to the animated model's `Right_Hand` node. If the model or asset fails to load, the procedural soldier remains as fallback.
+- GLOO wall placement remains the existing server-authoritative preview-and-place mechanic (arm GLOO, then press FIRE); it is not a physically simulated thrown GLOO grenade.
