@@ -3,6 +3,7 @@
 // (the username floats above the head while an emote plays).
 import * as THREE from 'three';
 import { createCharacter } from '../character.js';
+import { attachAnimatedCharacter } from '../animatedCharacter.js';
 import { POSE } from '/shared/game.js';
 import { posePremium } from '/shared/poses.js';
 import { emoteById } from '/shared/royale.js';
@@ -156,6 +157,8 @@ class Avatar {
     this.scene = scene;
     this.holder = new THREE.Group();
     this.char = createCharacter({ skinId: info.skin, weaponId, detail });
+    // Alternate the included male/female fighter models across roster slots; fallback remains if GLB fails.
+    attachAnimatedCharacter(this.char, (Math.abs(info.i | 0) % 2) ? 'female' : 'male');
     this.char.setShadows(detail >= 1);
     this.holder.add(this.char.root);
     this.weaponId = weaponId;
@@ -236,7 +239,7 @@ class Avatar {
     if (pose === POSE.FREEFALL) { r.rotation.x = Math.PI / 2; r.position.set(0, 0.9, 0); }
     if (pose === POSE.CHUTE) { r.position.y = 0.2; }
 
-    let st = 'idle';
+    let st = air ? 'jump' : 'idle';
     if (!lying && !air) st = this.speed > 5.2 ? 'run' : this.speed > 0.6 ? 'walk' : 'idle';
     if (pose === POSE.PRONE && this.speed > 0.4) st = 'walk';
     this.char.setState(st);
